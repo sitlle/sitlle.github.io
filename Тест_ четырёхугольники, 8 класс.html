@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест: четырёхугольники, 8 класс</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Neucha&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfcff;--grid:#d9e2f6;--card:#ffffff;--ink:#1d2540;--muted:#566083;
+  --accent:#2547c9;--accent-ink:#ffffff;--line:#b4c2e6;
+  --ok:#17703d;--ok-bg:#e2f4e9;--bad:#b3261e;--bad-bg:#fde8e6;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#12172b;--grid:#1e2646;--card:#181f3a;--ink:#e8ecfa;--muted:#9ba5ca;
+    --accent:#8fa8ff;--accent-ink:#0f1530;--line:#313d6b;
+    --ok:#74d8a0;--ok-bg:#16301f;--bad:#ff938b;--bad-bg:#3a1b1a;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12172b;--grid:#1e2646;--card:#181f3a;--ink:#e8ecfa;--muted:#9ba5ca;
+  --accent:#8fa8ff;--accent-ink:#0f1530;--line:#313d6b;
+  --ok:#74d8a0;--ok-bg:#16301f;--bad:#ff938b;--bad-bg:#3a1b1a;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:"Golos Text",system-ui,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+main{max-width:660px;margin:0 auto;padding:28px 16px 48px}
+h1,h2,h3{font-family:Neucha,"Segoe Print","Comic Sans MS",system-ui,sans-serif;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,7vw,2.8rem)}
+h2{font-size:clamp(1.35rem,4.5vw,1.7rem);margin:6px 0 18px}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:24px 22px}
+.lead{color:var(--muted);margin:10px 0 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;padding:12px 22px;font-weight:600;margin-top:18px}
+.primary:hover{filter:brightness(1.08)}
+.cells{display:flex;gap:4px;margin-bottom:14px}
+.cells span{flex:1;height:12px;border:1.5px solid var(--line);border-radius:2px}
+.cells .now{border-color:var(--accent);background:transparent;box-shadow:inset 0 0 0 2px var(--accent)}
+.cells .ok{background:var(--ok);border-color:var(--ok)}
+.cells .bad{background:var(--bad);border-color:var(--bad)}
+.count{margin:0;color:var(--muted);font-size:.95rem}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--card);border:2px solid var(--line);border-radius:4px;padding:11px 14px}
+.opt b{font-family:Neucha,"Segoe Print",system-ui,sans-serif;font-weight:400;font-size:1.2rem;min-width:1.4em;color:var(--accent)}
+.opt:hover{border-color:var(--accent)}
+.opt.locked{pointer-events:none}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.ok span::after{content:"  ✓";color:var(--ok);font-weight:600}
+.opt.bad span::after{content:"  ✗";color:var(--bad);font-weight:600}
+.fb{margin-top:16px;padding:12px 14px;border-left:5px solid;border-radius:3px}
+.fb.ok{border-color:var(--ok);background:var(--ok-bg)}
+.fb.bad{border-color:var(--bad);background:var(--bad-bg)}
+.score{font-family:Neucha,"Segoe Print",system-ui,sans-serif;font-size:clamp(3rem,16vw,5rem);line-height:1;margin:8px 0 4px}
+.mark{font-size:1.1rem;margin:0 0 6px}
+.miss{margin-top:20px;padding-top:16px;border-top:2px dashed var(--line)}
+.miss h3{font-size:1.25rem;margin-bottom:6px}
+.miss p{margin:4px 0}
+.miss .no{color:var(--bad)}
+.miss .yes{color:var(--ok)}
+.miss small{display:block;color:var(--muted);margin-top:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="sheet" id="app"></div>
+</main>
+<script>
+const L=['А','Б','В','Г'];
+const Q=[
+{q:'Чему равна сумма углов выпуклого четырёхугольника?',o:['180°','270°','360°','540°'],a:2,e:'Диагональ делит четырёхугольник на два треугольника, в каждом сумма углов 180°. Значит, 2 · 180° = 360°.'},
+{q:'Какое свойство верно для диагоналей любого параллелограмма?',o:['Они равны','Они перпендикулярны','Точкой пересечения они делятся пополам','Они делят углы пополам'],a:2,e:'Это основное свойство параллелограмма. Равны диагонали только у прямоугольника, а перпендикулярны и делят углы пополам — только у ромба.'},
+{q:'Параллелограмм, у которого есть прямой угол, называется…',o:['ромбом','прямоугольником','трапецией','дельтоидом'],a:1,e:'Если в параллелограмме один угол прямой, то и остальные три тоже прямые. Это прямоугольник.'},
+{q:'Один из углов параллелограмма равен 70°. Чему равен соседний с ним угол?',o:['70°','110°','120°','290°'],a:1,e:'Соседние углы параллелограмма в сумме дают 180°: 180° − 70° = 110°.'},
+{q:'Какое утверждение верно для любого ромба?',o:['Диагонали равны','Диагонали перпендикулярны','Все углы прямые','Только одна пара сторон параллельна'],a:1,e:'Диагонали ромба перпендикулярны и делят его углы пополам. Равны они лишь тогда, когда ромб является квадратом.'},
+{q:'Основания трапеции равны 6 см и 10 см. Чему равна её средняя линия?',o:['4 см','8 см','16 см','60 см'],a:1,e:'Средняя линия равна полусумме оснований: (6 + 10) : 2 = 8 см.'},
+{q:'Какое свойство верно для равнобедренной трапеции?',o:['Диагонали перпендикулярны','Углы при основании равны','Все стороны равны','Основания равны'],a:1,e:'В равнобедренной трапеции равны боковые стороны, углы при каждом основании и диагонали.'},
+{q:'Какое утверждение верно?',o:['Каждый ромб является квадратом','Каждый прямоугольник является ромбом','Квадрат является и ромбом, и прямоугольником','Каждая трапеция является параллелограммом'],a:2,e:'У квадрата все стороны равны, как у ромба, и все углы прямые, как у прямоугольника.'},
+{q:'Сторона параллелограмма равна 10 см, а проведённая к ней высота — 6 см. Чему равна площадь?',o:['16 см²','32 см²','60 см²','30 см²'],a:2,e:'Площадь параллелограмма равна произведению стороны на проведённую к ней высоту: 10 · 6 = 60 см².'},
+{q:'В четырёхугольнике ABCD стороны AB и CD параллельны и равны. Что это за четырёхугольник?',o:['Обязательно ромб','Параллелограмм','Обязательно прямоугольник','Трапеция с неравными основаниями'],a:1,e:'Это признак параллелограмма: если две противоположные стороны равны и параллельны, то четырёхугольник — параллелограмм.'}
+];
+const app=document.getElementById('app');
+let items=[],i=0,score=0,res=[],ans=[],locked=false;
+
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+function build(){return Q.map(q=>{const idx=shuffle(q.o.map((_,k)=>k));return{q:q.q,o:idx.map(k=>q.o[k]),a:idx.indexOf(q.a),e:q.e};});}
+function cells(){return items.map((_,k)=>'<span class="'+(res[k]===undefined?(k===i?'now':''):(res[k]?'ok':'bad'))+'"></span>').join('');}
+
+function intro(){
+  app.innerHTML='<h1>Четырёхугольники</h1>'+
+  '<p class="lead">Тест по геометрии для 8 класса. 10 вопросов: параллелограмм, прямоугольник, ромб, квадрат и трапеция. После каждого ответа вы увидите, верно ли он, и короткое объяснение.</p>'+
+  '<button class="primary" id="start">Начать тест</button>';
+  document.getElementById('start').focus();
+}
+function start(){items=build();i=0;score=0;res=[];ans=[];showQ();}
+function showQ(){
+  locked=false;const it=items[i];
+  app.innerHTML='<div class="cells" id="cells" aria-hidden="true">'+cells()+'</div>'+
+  '<p class="count">Вопрос '+(i+1)+' из '+items.length+'</p>'+
+  '<h2>'+it.q+'</h2>'+
+  '<div class="opts">'+it.o.map((t,k)=>'<button class="opt" data-k="'+k+'"><b>'+L[k]+'</b><span>'+t+'</span></button>').join('')+'</div>'+
+  '<div id="fb" aria-live="polite"></div>';
+}
+function pick(k){
+  if(locked)return;locked=true;
+  const it=items[i],ok=k===it.a;
+  ans[i]=k;res[i]=ok;if(ok)score++;
+  app.querySelectorAll('.opt').forEach((b,n)=>{
+    b.classList.add('locked');
+    if(n===it.a)b.classList.add('ok');else if(n===k)b.classList.add('bad');
+  });
+  document.getElementById('cells').innerHTML=cells();
+  document.getElementById('fb').innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(ok?'Верно.':'Неверно.')+'</strong> '+it.e+'</div>'+
+  '<button class="primary" id="next">'+(i===items.length-1?'Показать результат':'Следующий вопрос')+'</button>';
+  document.getElementById('next').focus();
+}
+function result(){
+  const n=items.length;
+  const g=score>=9?5:score>=7?4:score>=5?3:2;
+  const msg={5:'Отлично! Тема освоена.',4:'Хорошо. Загляните в объяснения к ошибкам.',3:'Удовлетворительно. Стоит повторить свойства фигур.',2:'Пока слабо. Повторите параграфы о четырёхугольниках и попробуйте ещё раз.'}[g];
+  let miss='';
+  items.forEach((it,k)=>{
+    if(!res[k])miss+='<div class="miss"><h3>Вопрос '+(k+1)+'</h3><p>'+it.q+'</p>'+
+    '<p class="no">Ваш ответ: '+it.o[ans[k]]+'</p><p class="yes">Правильно: '+it.o[it.a]+'</p><small>'+it.e+'</small></div>';
+  });
+  app.innerHTML='<h1>Результат</h1><p class="score">'+score+' из '+n+'</p>'+
+  '<p class="mark"><strong>Оценка: '+g+'.</strong> '+msg+'</p>'+
+  (miss?'<h2 style="margin-top:22px">Разбор ошибок</h2>'+miss:'<p class="lead">Ошибок нет.</p>')+
+  '<button class="primary" id="again">Пройти ещё раз</button>';
+  window.scrollTo(0,0);
+}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='start'||t.id==='again')start();
+  else if(t.id==='next'){if(i<items.length-1){i++;showQ();}else result();}
+  else if(t.classList.contains('opt'))pick(+t.dataset.k);
+});
+intro();
+</script>
+</body>
+</html>
